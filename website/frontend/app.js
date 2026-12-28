@@ -1,4 +1,4 @@
-// Base URL for all backend requests
+// Base URL for all backend request
 const API_URL = "http://127.0.0.1:8000";
 
 
