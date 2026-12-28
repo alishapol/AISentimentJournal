@@ -40,7 +40,17 @@ async function addEntry() {
 }
 
 
-// Displays sentiment, emotion, stress, and energy on the page
+// Creates an element with a class and plain text.
+// textContent treats the value as text, so HTML typed into an entry never runs.
+function createTextElement(tagName, className, text) {
+    const el = document.createElement(tagName);
+    if (className) el.className = className;
+    el.textContent = text;
+    return el;
+}
+
+
+// Displays sentiment, emotion// Displays sentiment, emotion, stress, and energy on the page
 function showAnalysis(result) {
     const section = document.getElementById("analysisSection");
     const out = document.getElementById("analysisOutput");
@@ -48,13 +58,13 @@ function showAnalysis(result) {
     // Make analysis section visible
     section.classList.remove("hidden");
 
-    // Inject formatted tag elements into the output box
-    out.innerHTML = `
-        <div class="tag tag-sentiment">Sentiment: ${result.sentiment}</div>
-        <div class="tag tag-emotion">Emotion: ${result.emotion}</div>
-        <div class="tag tag-stress">Stress: ${result.stress}</div>
-        <div class="tag tag-energy">Energy: ${result.energy}</div>
-    `;
+    // Replace any previous result with the new tags
+    out.replaceChildren(
+        createTextElement("div", "tag tag-sentiment", `Sentiment: ${result.sentiment}`),
+        createTextElement("div", "tag tag-emotion", `Emotion: ${result.emotion}`),
+        createTextElement("div", "tag tag-stress", `Stress: ${result.stress}`),
+        createTextElement("div", "tag tag-energy", `Energy: ${result.energy}`)
+    );
 }
 
 
@@ -86,22 +96,29 @@ function showEntries(title, entries) {
 
     // Handle the case where no entries exist
     if (!entries.length) {
-        list.innerHTML = "<p>No journal entries found.</p>";
+        list.replaceChildren(createTextElement("p", "", "No journal entries found."));
         return;
     }
 
-    // Generate an HTML card for each entry
-    list.innerHTML = entries.map(e => `
-        <div class="entry">
-            <h4>${e.timestamp}</h4>
-            <p>${e.text}</p>
+    // Build a card for each entry
+    list.replaceChildren(...entries.map(e => {
+        const card = document.createElement("div");
+        card.className = "entry";
 
-            <div class="tags">
-                <span class="tag tag-sentiment">${e.tags.sentiment}</span>
-                <span class="tag tag-emotion">${e.tags.emotion}</span>
-                <span class="tag tag-stress">${e.tags.stress}</span>
-                <span class="tag tag-energy">${e.tags.energy}</span>
-            </div>
-        </div>
-    `).join("");
+        const tags = document.createElement("div");
+        tags.className = "tags";
+        tags.append(
+            createTextElement("span", "tag tag-sentiment", e.tags.sentiment),
+            createTextElement("span", "tag tag-emotion", e.tags.emotion),
+            createTextElement("span", "tag tag-stress", e.tags.stress),
+            createTextElement("span", "tag tag-energy", e.tags.energy)
+        );
+
+        card.append(
+            createTextElement("h4", "", e.timestamp),
+            createTextElement("p", "", e.text),
+            tags
+        );
+        return card;
+    }));
 }
